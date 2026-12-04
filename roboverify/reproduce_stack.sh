@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+stage=setup
+report_failure() {
+  if (( $1 != 0 )); then
+    printf 'FAIL: Stack reproduction stopped during %s (exit %d).\n' "$stage" "$1" >&2
+  fi
+}
+trap 'report_failure "$?"' EXIT
+
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 unset LD_PRELOAD
 mujoco_path="${MUJOCO_PY_MUJOCO_PATH:-$HOME/.mujoco/mujoco210}"
@@ -19,6 +27,7 @@ mkdir -p runs/stack-reproduction
 output_dir=$(mktemp -d runs/stack-reproduction/run.XXXXXX)
 echo "Stack reproduction results: $PWD/$output_dir"
 
+stage=synthesis
 uv run --locked python -m synthesis.entry.synthesize_cfg \
   --task stack --num-blocks 4 --mode synthesize \
   --demos "$inputs/demonstrations.npz" \
@@ -44,6 +53,7 @@ if (( ${#programs[@]} != 1 )); then
   exit 1
 fi
 
+stage="symbolic verification"
 uv run --locked python -m synthesis.entry.synthesize_cfg \
   --task stack --num-blocks 4 --mode verify --candidate-program \
   --program "${programs[0]}" --demos "$inputs/demonstrations.npz" \
@@ -55,3 +65,4 @@ uv run --locked python -m synthesis.entry.synthesize_cfg \
   --output-dir "$output_dir" --run-name stack-symbolic
 
 echo "Synthesized Stack program: $PWD/${programs[0]}"
+echo "PASS: Stack synthesis and symbolic verification succeeded."

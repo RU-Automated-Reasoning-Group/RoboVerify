@@ -7,19 +7,23 @@ learned invariants and counterexample-guided refinement.
 
 ## Reproduce Stack synthesis
 
-With [MuJoCo 2.1 installed](AGENTS.md#environment) and `uv` on your path, run from
-the repository root.
+With [MuJoCo 2.1 installed](AGENTS.md#environment) and `uv` on your path, clone
+the repository and run the Stack example.
 
 ```bash
+git clone https://github.com/RU-Automated-Reasoning-Group/RoboVerify.git
+cd RoboVerify
 ./roboverify/reproduce_stack.sh
 ```
 
 The first run installs the Python environment, including the legacy Gym
 runtime for Fetch. The command uses the five bundled four-block demonstrations
 and 30 bundled development starts, synthesizes a Stack loop, and runs symbolic
-verification on the program it just generated. The reference synthesis took about 11
-minutes. The command prints a directory under
-`roboverify/runs/stack-reproduction/` that contains the generated
+verification on the program it just generated. The reference synthesis took
+about 11 minutes. The terminal prints `PASS` once synthesis and symbolic
+verification succeed. On failure it prints `FAIL` with the stage and returns
+a nonzero exit code. The command also prints the output directory under
+`roboverify/runs/stack-reproduction/`, which contains the generated
 `artifacts/program.json` and a separate verification report. See the
 [reproduction configuration](roboverify/synthesis/cfg/CONTRACT-REFINEMENT.md#metrics-and-reproduction)
 for the data and the scope of the checks.
